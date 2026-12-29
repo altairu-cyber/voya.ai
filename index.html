@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoyaAI — ИИ-ассистент для выбора отпуска и отелей</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #ff385c;
+      --accent-hover: #e11d48;
+      --accent-soft: #fff1f2;
+      --dark: #0f172a;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #e11d48;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
+      --r-sm: 10px;
+      --r-md: 16px;
+      --r-lg: 22px;
+      --r-full: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 86px;
+    }
+
+    button, input, select { font-family: inherit; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff385c, #e11d48);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 4px 14px rgba(255, 56, 92, 0.3);
+    }
+
+    .brand-title { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: var(--r-full);
+      border: 1px solid var(--border);
+    }
+
+    .nav-pill {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: var(--r-full);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .nav-pill:hover { color: var(--text); }
+    .nav-pill.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: var(--r-full);
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--surface-2);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .btn:hover { background: #e2e8f0; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: #cbd5e1; background: var(--bg); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: var(--r-full);
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border-radius: var(--r-full);
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: var(--r-full);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-btn.active { background: #fff; color: var(--text); box-shadow: var(--shadow-sm); }
+
+    /* Trip Bar */
+    .trip-bar-wrap { padding: 14px 0 8px; }
+    .trip-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .input, .select {
+      width: 100%;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 0 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); background: #fff; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 40px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 5px;
+    }
+    .stepper-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .stepper-btn:hover { background: var(--surface-2); }
+    .stepper-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      outline: none;
+    }
+
+    .trip-summary-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Search & Filters */
+    .filters-wrap { padding: 8px 0 14px; }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .search-box { position: relative; flex: 1; min-width: 240px; }
+    .search-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; pointer-events: none; }
+    .search-input {
+      width: 100%;
+      height: 44px;
+      border-radius: var(--r-full);
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 0 16px 0 40px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .chips-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+
+    .filter-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .filter-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .filter-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); min-width: 100px; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      border-radius: var(--r-full);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .chip:hover { border-color: #94a3b8; }
+    .chip.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .chip.active-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 6px 0 14px;
+    }
+    .toolbar h2 { font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .count-pill { font-size: 12px; font-weight: 800; background: var(--surface-2); color: var(--muted); padding: 3px 10px; border-radius: var(--r-full); }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+    .card-hero {
+      position: relative;
+      height: 205px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .card-hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+      z-index: 0;
+    }
+    .card:hover .card-hero-img { transform: scale(1.05); }
+    .card-hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15,23,42,0.42) 0%, rgba(15,23,42,0.06) 45%, rgba(15,23,42,0.78) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .card-hero-top, .card-hero-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .season-pill {
+      padding: 4px 10px;
+      border-radius: var(--r-full);
+      font-size: 11px;
+      font-weight: 800;
+      backdrop-filter: blur(6px);
+    }
+    .season-good { background: rgba(22, 163, 74, 0.9); color: #fff; }
+    .season-mid  { background: rgba(217, 119, 6, 0.9); color: #fff; }
+    .season-bad  { background: rgba(225, 29, 72, 0.9); color: #fff; }
+
+    .pill-glass {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: var(--r-full);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-accent {
+      background: var(--accent);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: var(--r-full);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .fav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.94);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-body {
+      padding: 14px 15px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .card-loc {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-title { font-size: 16.5px; font-weight: 800; line-height: 1.25; cursor: pointer; }
+    .card-hotel-row {
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .meta-tag {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: #334155;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .stars { color: #f59e0b; letter-spacing: 0.5px; }
+
+    .price-box {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .price-total { font-size: 17px; font-weight: 800; }
+    .price-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .card-actions { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+
+    /* Swipe Mode */
+    .swipe-stage {
+      max-width: 440px;
+      margin: 12px auto 0;
+      text-align: center;
+    }
+    .swipe-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      user-select: none;
+      touch-action: pan-y;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      cursor: grab;
+      text-align: left;
+    }
+    .swipe-card:active { cursor: grabbing; }
+    .swipe-img { width: 100%; height: 290px; object-fit: cover; display: block; pointer-events: none; }
+    .swipe-controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 18px;
+    }
+    .swipe-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 26px;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s;
+    }
+    .swipe-btn:hover { transform: scale(1.08); }
+    .swipe-btn.like { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Compare Table */
+    .compare-wrap { overflow-x: auto; background: #fff; border-radius: var(--r-lg); border: 1px solid var(--border); padding: 14px; }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .compare-table th, .compare-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    .compare-table th { background: var(--bg); font-weight: 800; width: 155px; }
+    .compare-thumb { width: 100%; height: 100px; object-fit: cover; border-radius: 10px; margin-bottom: 6px; display: block; }
+
+    /* Split Expenses */
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px; box-shadow: var(--shadow-sm); }
+
+    /* Modal & Drawer */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 880px;
+      max-height: 92vh;
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .close-btn:hover { background: var(--surface-2); }
+    .modal-scroll { overflow-y: auto; flex: 1; }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      scrollbar-width: none;
+    }
+    .modal-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 7px 13px;
+      border-radius: var(--r-full);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .modal-body { padding: 18px 20px; }
+
+    /* Gallery */
+    .gallery-wrap { padding: 14px 20px 10px; }
+    .gallery-main {
+      position: relative;
+      height: 245px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0f172a;
+    }
+    .gallery-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15,23,42,0.12) 0%, rgba(15,23,42,0) 45%, rgba(15,23,42,0.72) 100%);
+      pointer-events: none;
+    }
+    .gallery-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.92);
+      color: #0f172a;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .gallery-arrow.prev { left: 12px; }
+    .gallery-arrow.next { right: 12px; }
+    .gallery-counter {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: rgba(15,23,42,0.68);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--r-full);
+      z-index: 2;
+    }
+    .gallery-caption {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: rgba(15,23,42,0.58);
+      padding: 4px 11px;
+      border-radius: var(--r-full);
+      z-index: 2;
+    }
+    .gallery-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+    .gallery-thumb {
+      height: 54px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      opacity: 0.72;
+    }
+    .gallery-thumb.active { border-color: var(--accent); opacity: 1; }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Hotel Options */
+    .hotel-opt {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 14px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .hotel-opt:hover { border-color: #cbd5e1; }
+    .hotel-opt.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .hotel-opt-img { width: 100%; height: 118px; object-fit: cover; border-radius: 12px; display: block; }
+
+    /* Info Blocks */
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .info-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
+    .info-box h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 6px; }
+    .pro-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 13px; }
+    .con-box { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 14px; padding: 13px; }
+    .pro-box ul, .con-box ul { padding-left: 18px; font-size: 13px; margin-top: 6px; }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 7px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .check-item.done { background: var(--bg); color: var(--muted); text-decoration: line-through; }
+
+    .ai-output {
+      margin-top: 12px;
+      background: #fff;
+      border: 1px solid #fecdd3;
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* Chat Drawer */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 70;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-overlay.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+    }
+    .msg { max-width: 88%; padding: 10px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; }
+    .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); }
+    .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
+    .chat-footer { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; background: #fff; }
+    .chat-footer input { flex: 1; height: 40px; border-radius: var(--r-full); border: 1px solid var(--border); padding: 0 14px; font-size: 13.5px; outline: none; }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px 10px;
+      justify-content: space-around;
+    }
+    .mob-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .mob-btn .ico { font-size: 19px; }
+    .mob-btn.active { color: var(--accent); }
+
+    .empty-box {
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--r-lg);
+      padding: 32px 20px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--r-full);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 95;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .trip-bar { grid-template-columns: repeat(3, 1fr); }
+      .desktop-nav { display: none; }
+      .mobile-nav { display: flex; }
+    }
+
+    @media (max-width: 640px) {
+      .grid, .info-grid, .split-grid { grid-template-columns: 1fr; }
+      .trip-bar { grid-template-columns: 1fr 1fr; }
+      .hotel-opt { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+      .gallery-main { height: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand" onclick="switchSection('explore')">
+        <div class="brand-logo">V</div>
+        <div>
+          <div class="brand-title">VoyaAI</div>
+          <div class="brand-sub">ИИ-ассистент путешествий</div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav">
+        <button class="nav-pill active" data-sec="explore" onclick="switchSection('explore')">🌍 Поиск</button>
+        <button class="nav-pill" data-sec="swipe" onclick="switchSection('swipe')">🔥 Свайп</button>
+        <button class="nav-pill" data-sec="compare" onclick="switchSection('compare')">⚖️ Сравнение <span id="desk-cmp-badge" class="badge">0</span></button>
+        <button class="nav-pill" data-sec="favs" onclick="switchSection('favs')">❤️ Избранное <span id="desk-fav-badge" class="badge">0</span></button>
+        <button class="nav-pill" data-sec="split" onclick="switchSection('split')">💸 Сплит трат</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="seg-toggle">
+          <button id="cur-KZT" class="seg-btn active" onclick="setCurrency('KZT')">₸ KZT</button>
+          <button id="cur-USD" class="seg-btn" onclick="setCurrency('USD')">$ USD</button>
+        </div>
+        <button class="btn btn-primary" onclick="openChat()">✨ ИИ-чат</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TRIP PARAMETERS BAR -->
+  <section class="trip-bar-wrap">
+    <div class="container">
+      <div class="trip-bar">
+        <div>
+          <label class="field-label" for="dep-select">Город вылета</label>
+          <select id="dep-select" class="select" onchange="onTripChange()">
+            <option value="Алматы" selected>Алматы (ALA)</option>
+            <option value="Астана">Астана (NQZ)</option>
+            <option value="Москва">Москва (MOW)</option>
+            <option value="Ташкент">Ташкент (TAS)</option>
+            <option value="Бишкек">Бишкек (FRU)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="month-select">Месяц поездки</label>
+          <select id="month-select" class="select" onchange="onTripChange()">
+            <option value="0">Январь</option>
+            <option value="1">Февраль</option>
+            <option value="2">Март</option>
+            <option value="3">Апрель</option>
+            <option value="4" selected>Май</option>
+            <option value="5">Июнь</option>
+            <option value="6">Июль</option>
+            <option value="7">Август</option>
+            <option value="8">Сентябрь</option>
+            <option value="9">Октябрь</option>
+            <option value="10">Ноябрь</option>
+            <option value="11">Декабрь</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="nights-input">Ночей</label>
+          <div class="stepper">
+            <button class="stepper-btn" type="button" onclick="stepNights(-1)">−</button>
+            <input id="nights-input" class="stepper-input" type="number" min="1" max="60" value="7" oninput="onTripChange()" />
+            <button class="stepper-btn" type="button" onclick="stepNights(1)">+</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="guests-input">Людей (без лимита)</label>
+          <div class="stepper">
+            <button class="stepper-btn" type="button" onclick="stepGuests(-1)">−</button>
+            <input id="guests-input" class="stepper-input" type="number" min="1" value="2" oninput="onTripChange()" />
+            <button class="stepper-btn" type="button" onclick="stepGuests(1)">+</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="company-select">Компания</label>
+          <select id="company-select" class="select" onchange="onTripChange()">
+            <option value="couple">💑 На двоих</option>
+            <option value="family">👨‍👩‍👧‍👦 Семья с детьми</option>
+            <option value="friends">🎉 Компания друзей</option>
+            <option value="solo">🎒 Соло</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="spend-select">Уровень трат</label>
+          <select id="spend-select" class="select" onchange="onTripChange()">
+            <option value="eco">🪙 Эконом</option>
+            <option value="comfort" selected>✨ Комфорт</option>
+            <option value="lux">💎 Люкс</option>
+          </select>
+        </div>
+
+        <div class="trip-summary-row">
+          <span id="trip-summary-text">Расчёт: 1 номер • 2 чел. • 7 ночей • под ключ (перелёт + отель + еда/такси)</span>
+          <span style="color:var(--accent); font-weight:800;">Курс: 1 $ = 515 ₸</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: EXPLORE -->
+  <main id="sec-explore" class="container">
+    <section class="filters-wrap">
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-ico">🔍</span>
+          <input id="search-input" class="search-input" type="text" placeholder="Поиск страны, города или отеля (Вьетнам, Бали, Rixos, Париж, Tokyo...)" oninput="onSearchInput()" />
+        </div>
+        <button id="ai-search-btn" class="btn btn-dark" style="height:44px; padding:0 18px;" onclick="searchWithAI()">✨ Найти через ИИ</button>
+      </div>
+
+      <div id="vibe-chips" class="chips-scroll"></div>
+
+      <div class="filter-card">
+        <div class="filter-row">
+          <span class="filter-lbl">Визовый режим:</span>
+          <div id="visa-chips" class="filter-row"></div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-lbl">Предпочтения:</span>
+          <div id="pref-chips" class="filter-row"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <h2>
+        <span id="catalog-heading">Направления</span>
+        <span id="results-count" class="count-pill">0</span>
+      </h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select id="sort-select" class="select" style="width:auto; height:36px; font-size:12.5px;" onchange="renderExplore()">
+          <option value="recommended">Рекомендуемые</option>
+          <option value="price-asc">Сначала дешевле</option>
+          <option value="rating">По рейтингу</option>
+          <option value="flight">Быстрее лететь</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="resetFilters()">Сбросить</button>
+      </div>
+    </div>
+
+    <div id="cards-grid" class="grid"></div>
+    <div id="empty-explore" class="empty-box hidden">
+      <h3 style="margin-bottom:6px;">Ничего не найдено</h3>
+      <p style="color:var(--muted); font-size:14px; margin-bottom:14px;">Попробуйте убрать фильтры или создайте карточку любого города мира через ИИ.</p>
+      <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="searchWithAI()">✨ Найти через ИИ</button>
+        <button class="btn btn-dark" onclick="resetFilters()">Показать все направления</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- SECTION: SWIPE -->
+  <section id="sec-swipe" class="container hidden"></section>
+
+  <!-- SECTION: COMPARE -->
+  <section id="sec-compare" class="container hidden"></section>
+
+  <!-- SECTION: FAVORITES -->
+  <section id="sec-favs" class="container hidden"></section>
+
+  <!-- SECTION: SPLIT EXPENSES -->
+  <section id="sec-split" class="container hidden"></section>
+
+  <!-- DETAIL MODAL (5 TABS) -->
+  <div id="detail-overlay" class="overlay" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div id="modal-loc" style="font-size:12px; font-weight:800; color:var(--accent);"></div>
+          <h3 id="modal-title" style="font-size:18px; font-weight:800;"></h3>
+          <div id="modal-price" style="font-size:12.5px; color:var(--muted); font-weight:700; margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="modal-cmp-btn" class="btn btn-outline btn-sm" onclick="toggleCompareCurrent()">⚖️ Сравнить</button>
+          <button id="modal-fav-btn" class="btn btn-outline btn-sm" onclick="toggleFavCurrent()">🤍</button>
+          <button class="close-btn" onclick="closeDetailModal()">×</button>
+        </div>
+      </div>
+
+      <div class="modal-scroll">
+        <div id="modal-gallery" class="gallery-wrap"></div>
+
+        <div class="modal-tabs">
+          <button class="tab-btn active" data-tab="hotels" onclick="switchModalTab('hotels')" id="tab-hotels-btn">🏨 Выбор отеля</button>
+          <button class="tab-btn" data-tab="info" onclick="switchModalTab('info')">🗺️ Вид, прогулки и памятка</button>
+          <button class="tab-btn" data-tab="reviews" onclick="switchModalTab('reviews')">⭐ Отзывы</button>
+          <button class="tab-btn" data-tab="itinerary" onclick="switchModalTab('itinerary')">✨ Маршрут по дням</button>
+          <button class="tab-btn" data-tab="checklist" onclick="switchModalTab('checklist')">🎒 Чек-лист</button>
+        </div>
+
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI CHAT DRAWER -->
+  <div id="chat-overlay" class="drawer-overlay" onclick="if(event.target===this) closeChat()">
+    <div class="drawer">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:16px; font-weight:800;">✨ VoyaAI Ассистент</h3>
+          <div style="font-size:11.5px; color:var(--muted);">Знает ваши параметры поездки и подбирает отели</div>
+        </div>
+        <button class="close-btn" onclick="closeChat()">×</button>
+      </div>
+      <div id="chat-messages" class="chat-messages">
+        <div class="msg bot">Привет! Я VoyaAI. Подскажу, куда лучше полететь в выбранный месяц, какой отель взять под ваш бюджет и компанию. Например, спросите: «Куда слетать без визы на пляж в мае?» или «Что выбрать: Фукуок или Пхукет?»</div>
+      </div>
+      <form class="chat-footer" onsubmit="sendChatMessage(event)">
+        <input id="chat-input" type="text" placeholder="Спросите про страны, отели, бюджет..." autocomplete="off" />
+        <button class="btn btn-primary" type="submit">Отправить</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-nav">
+    <button class="mob-btn active" data-sec="explore" onclick="switchSection('explore')"><span class="ico">🌍</span>Поиск</button>
+    <button class="mob-btn" data-sec="swipe" onclick="switchSection('swipe')"><span class="ico">🔥</span>Свайп</button>
+    <button class="mob-btn" data-sec="compare" onclick="switchSection('compare')"><span class="ico">⚖️</span>Сравнить</button>
+    <button class="mob-btn" data-sec="favs" onclick="switchSection('favs')"><span class="ico">❤️</span>Избранное</button>
+    <button class="mob-btn" data-sec="split" onclick="switchSection('split')"><span class="ico">💸</span>Сплит</button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. КОНСТАНТЫ И СПРАВОЧНИКИ
+    // =========================================================================
+    const KZT_RATE = 515;
+    const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const DEP_CFG = {
+      'Алматы':  { mod: 1.00, hrsDelta: 0.0 },
+      'Астана':  { mod: 1.05, hrsDelta: 0.5 },
+      'Москва':  { mod: 0.92, hrsDelta: -0.5 },
+      'Ташкент': { mod: 0.96, hrsDelta: 0.2 },
+      'Бишкек':  { mod: 1.02, hrsDelta: 0.3 }
+    };
+    const SPEND_MULT = { eco: 0.65, comfort: 1.0, lux: 1.75 };
+    const SPEND_LABELS = { eco: 'Эконом', comfort: 'Комфорт', lux: 'Люкс' };
+    const COMPANY_LABELS = { couple: 'На двоих', family: 'Семья с детьми', friends: 'Компания друзей', solo: 'Соло' };
+    const MEAL_LABELS = {
+      RO: 'RO (Без питания)',
+      BB: 'BB (Завтраки)',
+      HB: 'HB (Завтрак + ужин)',
+      AI: 'AI (Всё включено)',
+      UAI: 'UAI (Ультра всё включено)'
+    };
+
+    const VIBES = [
+      { id: 'all', label: '🌍 Все' },
+      { id: 'beach', label: '🏖️ Пляжный и релакс' },
+      { id: 'tourist', label: '🏛️ Туристический' },
+      { id: 'city', label: '🏙️ Город и прогулки' },
+      { id: 'mountains', label: '⛰️ Горы и походы' },
+      { id: 'mix', label: '✨ Микс' }
+    ];
+
+    const VISAS = [
+      { id: 'all', label: 'Все' },
+      { id: 'visa-free', label: '✅ Без визы' },
+      { id: 'on-arrival', label: '🛂 По прилёту' },
+      { id: 'required', label: '📄 Нужна виза' }
+    ];
+
+    const PREFS = [
+      { id: 'ai', label: '🍽️ Всё включено' },
+      { id: 'fl', label: '🌊 Первая линия' },
+      { id: 'qt', label: '🌿 Тихий район' },
+      { id: 'nl', label: '🎵 Ночная жизнь' },
+      { id: 'pl', label: '🏊 Красивый бассейн' },
+      { id: 'ct', label: '📍 Рядом с центром' }
+    ];
+
+    const VISA_LABELS = { 'visa-free': 'Без визы', 'on-arrival': 'По прилёту', 'required': 'Нужна виза' };
+    const VIBE_GRADS = {
+      beach: 'linear-gradient(135deg,#06b6d4,#1d4ed8)',
+      tourist: 'linear-gradient(135deg,#f59e0b,#be123c)',
+      city: 'linear-gradient(135deg,#6366f1,#0284c7)',
+      mountains: 'linear-gradient(135deg,#059669,#1e293b)',
+      mix: 'linear-gradient(135deg,#ff385c,#4f46e5)'
+    };
+
+    const U = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=80`;
+    const HOTEL_POOL = [
+      U('1566073771259-6a8506099945'), U('1582719478250-c89cae4dc85b'),
+      U('1571896349842-33c89424de2d'), U('1520250497591-112f2f40a3f4'),
+      U('1551882547-ff40c63fe5fa'), U('1542314831-068cd1dbfeeb')
+    ];
+    const WALK_POOL = [
+      U('1469854523086-cc02fe5d8800'), U('1500530855697-b586d89ba3ee'),
+      U('1476514525535-07fb3b4ae5f1'), U('1503220317375-aaad61436b1b')
+    ];
+
+    function onImgErr(img) {
+      img.style.display = 'none';
+    }
+
+    // =========================================================================
+    // 2. БАЗА 32 ПОПУЛЯРНЫХ НАПРАВЛЕНИЙ И ОТЕЛЕЙ (ПО 5–6 ОТЕЛЕЙ В КАЖДОМ)
+    // =========================================================================
+    const CUSTOM_HOTELS = {
+      'Вьетнам|Фукуок': [
+        ['Sol by Meliá Phu Quoc', 5, 'AI', 155, 4.8, '1-я линия, пляж Труонг', 'Сиамский залив и пальмы'],
+        ['JW Marriott Phu Quoc Emerald Bay', 5, 'BB', 340, 4.9, '1-я линия, пляж Кхем', 'Изумрудная бухта'],
+        ['Vinpearl Wonderworld Phu Quoc', 5, 'AI', 195, 4.8, '1-я линия, рядом сафари', 'Частный пляж и виллы'],
+        ['InterContinental Phu Quoc', 5, 'BB', 250, 4.9, '1-я линия Long Beach', 'Закат и скай-бар Ink 360'],
+        ['Seashells Phu Quoc Hotel & Spa', 4, 'BB', 105, 4.7, 'Центр Дуонг-Донг, 50 м до моря', 'Панорама заката'],
+        ['Camia Resort & Spa', 3, 'BB', 68, 4.6, 'Тихий пляж Онг Ланг', 'Тропический сад']
+      ],
+      'Вьетнам|Нячанг': [
+        ['Amiana Resort Nha Trang', 5, 'BB', 210, 4.9, 'Собственная лагуна, 15 мин от центра', 'Бухта и инфинити-бассейн'],
+        ['Vinpearl Beachfront Nha Trang', 5, 'HB', 135, 4.8, '1-я линия набережной', 'Океан и канатка'],
+        ['Mia Resort Nha Trang', 5, 'BB', 260, 4.9, 'Приватная бухта', 'Скалы и бирюзовая вода'],
+        ['Novotel Nha Trang', 4, 'BB', 95, 4.7, 'Центр, через дорогу от пляжа', 'Прямой вид на залив'],
+        ['Regalia Gold Hotel', 3, 'RO', 52, 4.5, 'Центр, 300 м до пляжа', 'Город и бассейн на крыше']
+      ],
+      'Турция|Белек / Анталья': [
+        ['Rixos Premium Belek', 5, 'UAI', 340, 4.9, '1-я линия + Land of Legends', 'Средиземное море и сосны'],
+        ['Maxx Royal Belek Golf Resort', 5, 'UAI', 580, 5.0, '1-я линия, частный пляж', 'Море и гольф-поля'],
+        ['Cullinan Belek', 5, 'UAI', 460, 4.9, '1-я линия, новый резорт', 'Белый песок и бассейны'],
+        ['Titanic Deluxe Golf Belek', 5, 'UAI', 260, 4.8, 'Свой пляж и река', 'Сосновый лес'],
+        ['Selectum Family Resort', 5, 'UAI', 210, 4.7, '1-я линия, аквапарк', 'Море и зелёный сад'],
+        ['Belek Soho Beach Club', 4, 'AI', 135, 4.5, '1-я линия, центр Белека', 'Пляж и сад']
+      ],
+      'Турция|Стамбул': [
+        ['The Peninsula Istanbul', 5, 'BB', 520, 5.0, 'Набережная Босфора, Галатапорт', 'Прямой вид на Босфор'],
+        ['JW Marriott Istanbul Bosphorus', 5, 'BB', 270, 4.9, 'Каракёй, 2 мин до воды', 'Босфор и Старый город'],
+        ['Vault Karakoy House Hotel', 4, 'BB', 155, 4.8, 'Исторический Каракёй', 'Галатская башня'],
+        ['Sura Hagia Sophia Hotel', 4, 'BB', 130, 4.7, 'Султанахмет, 200 м до Айя-Софии', 'Купола мечетей'],
+        ['Galata La Bella Hotel', 3, 'BB', 78, 4.6, '5 мин до Галатского моста', 'Золотой Рог']
+      ],
+      'Таиланд|Пхукет': [
+        ['The Shore at Katathani', 5, 'BB', 380, 4.9, '1-я линия Ката Ной (18+)', 'Личный инфинити-бассейн'],
+        ['Katathani Phuket Beach Resort', 5, 'HB', 215, 4.8, '1-я линия, 6 бассейнов', 'Песчаный пляж Ката Ной'],
+        ['Mandarava Resort Karon', 5, 'BB', 165, 4.8, '700 м до пляжа Карон', 'Тропические холмы'],
+        ['Beyond Kata Resort', 4, 'BB', 140, 4.7, 'Прямой выход на пляж Ката', 'Андаманское море'],
+        ['Sugar Marina Resort Fashion', 3, 'BB', 72, 4.6, '250 м до пляжа Ката', 'Бассейн и сад']
+      ],
+      'Индонезия|Бали': [
+        ['Padma Resort Ubud', 5, 'BB', 285, 4.9, 'Долина Пайанган, Убуд', 'Бамбуковый лес и инфинити'],
+        ['Ayana Resort Bali', 5, 'HB', 350, 4.9, 'Скалы Джимбарана', 'Индийский океан и Rock Bar'],
+        ['COMO Uma Canggu', 5, 'BB', 245, 4.8, '1-я линия Чангу', 'Океан и сёрф-волны'],
+        ['Alaya Resort Ubud', 4, 'BB', 145, 4.8, 'Центр Убуда', 'Рисовые поля и тропики'],
+        ['Bisma Eight Ubud', 3, 'BB', 95, 4.7, '5 мин до центра Убуда', 'Джунгли и крыша с бассейном']
+      ],
+      'ОАЭ|Дубай': [
+        ['Address Beach Resort', 5, 'BB', 440, 4.9, '1-я линия JBR, инфинити 77 эт.', 'Ain Dubai и залив'],
+        ['Atlantis The Palm', 5, 'HB', 470, 4.8, 'Пальма Джумейра + аквапарк', 'Залив и небоскрёбы'],
+        ['Rixos Premium Dubai JBR', 5, 'HB', 340, 4.8, '1-я линия The Walk JBR', 'Пляж и Марина'],
+        ['Marina Byblos Hotel', 4, 'BB', 145, 4.6, 'Dubai Marina, 5 мин до пляжа', 'Яхты и небоскрёбы'],
+        ['Rove Dubai Marina', 3, 'BB', 95, 4.8, '10 мин пешком до пляжа JBR', 'Район Marina']
+      ],
+      'Мальдивы|Атолл Баа': [
+        ['Soneva Fushi', 5, 'HB', 980, 5.0, 'Частный остров, атолл Баа', 'Бирюзовая лагуна'],
+        ['Dusit Thani Maldives', 5, 'AI', 590, 4.9, 'Заповедник Ханифару', 'Коралловый риф'],
+        ['Amilla Maldives Resort', 5, 'AI', 640, 4.9, '30 мин гидросамолёт', 'Виллы на воде'],
+        ['Kihaad Maldives', 4, 'AI', 310, 4.7, '1-я линия, свой риф', 'Белоснежный пляж'],
+        ['Dharavandhoo Beach Inn', 3, 'BB', 115, 4.6, 'Локальный остров', 'Пальмы и лагуна']
+      ],
+      'Египет|Шарм-эль-Шейх': [
+        ['Rixos Premium Seagate', 5, 'UAI', 290, 4.9, '1-я линия, Набк-Бей + аквапарк', 'Красное море и риф'],
+        ['Four Seasons Resort Sharm', 5, 'BB', 410, 4.9, '1-я линия, свой риф', 'Панорама Красного моря'],
+        ['Sunrise Arabian Beach', 5, 'AI', 195, 4.8, '1-я линия, Шаркс-Бей', 'Остров Тиран'],
+        ['Baron Palms (Adults 16+)', 5, 'AI', 175, 4.8, '1-я линия, тихая бухта', 'Море и пальмы'],
+        ['Naama Bay Promenade', 4, 'AI', 110, 4.6, 'Центр Наама-Бей', 'Бухта и променад']
+      ],
+      'Грузия|Тбилиси + Казбеги': [
+        ['Rooms Hotel Kazbegi', 5, 'BB', 210, 4.9, 'Степанцминда, лучшая терраса', 'Прямой вид на Казбек'],
+        ['Stamba Hotel Tbilisi', 5, 'BB', 235, 4.9, 'Центр Тбилиси, Вера', 'Дизайнерский атриум'],
+        ['Paragraph Freedom Square', 5, 'BB', 280, 4.9, 'Площадь Свободы', 'Старый Тбилиси'],
+        ['Iota Hotel Tbilisi', 4, 'BB', 120, 4.8, '3 мин до Старого города', 'Улицы Сололаки'],
+        ['Fabrika Suites', 3, 'RO', 58, 4.7, 'Чугурети, арт-кластер', 'Внутренний дворик']
+      ],
+      'Япония|Токио + Киото': [
+        ['Aman Tokyo', 5, 'BB', 890, 5.0, 'Отэмати, центр Токио', 'Императорский дворец'],
+        ['Park Hyatt Kyoto', 5, 'BB', 620, 4.9, 'Квартал Хигасияма', 'Пагода Ясака'],
+        ['Cerulean Tower Tokyu', 5, 'BB', 260, 4.8, '5 мин до Сибуя', 'Небоскрёбы Токио'],
+        ['Hotel Gracery Shinjuku', 4, 'BB', 165, 4.7, 'Центр Синдзюку', 'Неоновый Токио'],
+        ['APA Hotel & Resort Ryogoku', 3, 'RO', 88, 4.5, 'Рядом метро', 'Город и Skytree']
+      ]
+    };
+
+    // [country, en, city, vibe, visa, nightUsd, flightUsd, flightHrs, climate, dailyUsd, hasSea, photo, view, prefs, walks, memo]
+    const RAW_DESTS = [
+      ['Вьетнам','Vietnam','Фукуок','beach','visa-free',155,520,7.2,'tropical_n',35,1,U('1528127269322-539801943592'),'Сиамский залив и закаты','ai|fl|pl','Канатка Hon Thom (15 мин)|Ночной рынок Дуонг-Донг (10 мин)|Пляж Сао (25 мин)','Валюта: донги (VND). Такси: Grab. Евровилки подходят. eSIM Viettel/Airalo (~$8).'],
+      ['Вьетнам','Vietnam','Нячанг','mix','visa-free',130,510,7.5,'tropical_n',35,1,U('1559592413-7cec4d0cae2b'),'Бухта и острова','fl|pl|nl|ct','Набережная Чан Фу (5 мин)|Парк VinWonders (15 мин)|Башни По Нагар (15 мин)','Валюта: донги (VND). Такси: Grab. Много морепродуктов и спа.'],
+      ['Турция','Turkey','Белек / Анталья','beach','visa-free',260,410,5.5,'med',40,1,U('1542314831-068cd1dbfeeb'),'Средиземное море и сосны','ai|fl|pl','Пляж Белека (1 мин)|The Land of Legends (10 мин)|Старый город Калеичи (35 мин)','Валюта: лиры (TRY), карты работают везде. Такси: Uber/BiTaksi.'],
+      ['Турция','Turkey','Стамбул','city','visa-free',155,340,5.8,'med',55,1,U('1524231757912-21f4fe3a7200'),'Пролив Босфор и купола','ct|nl','Галатапорт (5 мин)|Галатская башня (8 мин)|Султанахмет и Айя-София (15 мин)','Валюта: лиры (TRY). Для транспорта возьмите Istanbulkart.'],
+      ['Турция','Turkey','Каппадокия','tourist','visa-free',165,390,6.2,'med',48,0,U('1641128324972-af3212f0f6bd'),'Воздушные шары и скалы','qt|pl','Долина Любви (10 мин)|Музей Гёреме (10 мин)|Крепость Учхисар (15 мин)','Валюта: лиры (TRY). Полёт на шаре бронируйте заранее на 1-е утро.'],
+      ['Таиланд','Thailand','Пхукет','beach','visa-free',165,550,7.3,'tropical_n',45,1,U('1589394815804-964ed0be2eb5'),'Андаманское море и холмы','fl|pl|nl','Пляж Ката Ной (5 мин)|Karon Viewpoint (12 мин)|Старый город Пхукет (25 мин)','Валюта: баты (THB). Такси: Bolt (дешевле) и Grab. eSIM AIS/Airalo.'],
+      ['Таиланд','Thailand','Бангкок','city','visa-free',125,510,6.8,'tropical_n',42,0,U('1508009603885-50cf7c579365'),'Река Чао Прайя и небоскрёбы','ct|nl|pl','Королевский дворец (15 мин)|Чайнатаун (15 мин)|Рынок Чатучак (20 мин)','Валюта: баты (THB). Удобно ездить на надземном метро BTS.'],
+      ['Индонезия','Indonesia','Бали','mix','on-arrival',190,680,10.5,'tropical_s',45,1,U('1537996194471-e657df975ab4'),'Джунгли и рисовые террасы','qt|pl','Campuhan Ridge Walk (10 мин)|Рисовые террасы Тегаллаланг (20 мин)|Храм Улувату (45 мин)','Валюта: рупии (IDR). Виза по прилёту ~$35. Такси: Grab и Gojek.'],
+      ['Мальдивы','Maldives','Атолл Баа','beach','on-arrival',380,670,6.5,'tropical_n',70,1,U('1514282401047-d79a71a590e8'),'Бирюзовая лагуна и риф','ai|fl|qt|pl','Домашний коралловый риф (1 мин)|Песчаная коса (5 мин)|Бухта Ханифару (15 мин)','Валюта: доллары USD. Нужен адаптер тип G (британская вилка).'],
+      ['ОАЭ','UAE','Дубай','mix','visa-free',285,380,4.5,'desert',85,1,U('1512453979798-5ea266f8880c'),'Залив и небоскрёбы','fl|pl|ct|nl','The Walk JBR (3 мин)|Dubai Marina Walk (5 мин)|Downtown и Бурдж-Халифа (20 мин)','Валюта: дирхамы (AED), Apple Pay везде. Такси: Careem. Вилка тип G.'],
+      ['ОАЭ','UAE','Абу-Даби','beach','visa-free',250,390,4.6,'desert',75,1,U('1512632578888-169bbbc64f33'),'Бирюзовый пляж Саадият','ai|fl|qt|pl','Лувр Абу-Даби (10 мин)|Мечеть Шейха Зайда (20 мин)|Остров Яс и Ferrari World (20 мин)','Валюта: дирхамы (AED). Спокойнее и зеленее Дубая.'],
+      ['Египет','Egypt','Шарм-эль-Шейх','beach','on-arrival',185,450,6.0,'desert',35,1,U('1539768942893-daf53e448371'),'Красное море и рифы','ai|fl|pl','Коралловый понтон (2 мин)|SOHO Square (10 мин)|Наама-Бей (15 мин)','Валюта: фунты EGP и наличные USD. Синайский штамп на 15 дней бесплатный.'],
+      ['Грузия','Georgia','Тбилиси + Казбеги','mountains','visa-free',140,280,4.2,'alpine',45,0,U('1565008576549-57569a49371d'),'Гора Казбек и Старый город','qt|ct','Церковь Гергети (20 мин)|Старый Тбилиси и Нарикала (10 мин)|Долина Трусо (30 мин)','Валюта: лари (GEL). Такси: Bolt, Yandex Go. Карты работают везде.'],
+      ['Грузия','Georgia','Батуми','mix','visa-free',125,275,4.5,'med',42,1,U('1563911302283-d2bc129e7570'),'Чёрное море и набережная','fl|nl|ct','Батумский бульвар (3 мин)|Ботанический сад (20 мин)|Старый Батуми (10 мин)','Валюта: лари (GEL). Такси: Bolt / Yandex Go.'],
+      ['Азербайджан','Azerbaijan','Баку','city','visa-free',135,250,3.6,'med',45,1,U('1596306499317-8490232098fa'),'Каспий и Пламенные башни','ct|pl','Приморский бульвар (5 мин)|Ичери-Шехер (10 мин)|Центр Гейдара Алиева (15 мин)','Валюта: манаты (AZN). Такси: Bolt / Uber. Евровилки.'],
+      ['Узбекистан','Uzbekistan','Самарканд','tourist','visa-free',105,160,1.5,'med',32,0,U('1596484552834-6a58f850e0a1'),'Купола Регистана','ct|qt','Площадь Регистан (5 мин)|Шахи-Зинда (15 мин)|Сиабский базар (10 мин)','Валюта: сумы (UZS). Такси: Yandex Go. Очень вкусная и недорогая еда.'],
+      ['Казахстан','Kazakhstan','Алматы / Шымбулак','mountains','visa-free',130,90,1.0,'alpine',40,0,U('1464822759023-fed622ff2c3b'),'Пики Заилийского Алатау','qt|pl','Медеу и Шымбулак (25 мин)|Кок-Тобе (15 мин)|Большое Алматинское озеро (45 мин)','Валюта: тенге (KZT). Kaspi QR и карты работают везде. Такси: Yandex Go.'],
+      ['Япония','Japan','Токио + Киото','tourist','required',235,760,8.5,'temperate',80,0,U('1493976040374-85c8e12f0c0e'),'Неон Токио и сады Киото','ct|qt','Перекрёсток Сибуя (10 мин)|Квартал Гион в Киото (15 мин)|Храм Сэнсо-дзи (15 мин)','Валюта: иены (JPY). Карта Suica в Apple Wallet. Вилка тип A (нужен адаптер).'],
+      ['Южная Корея','South Korea','Сеул','city','visa-free',180,620,6.0,'temperate',70,0,U('1538485399081-7191377e8241'),'Башня Намсан и дворцы','ct|nl','Деревня Букчон (10 мин)|Мёндон и Хондэ (15 мин)|Дворец Кёнбоккун (15 мин)','Валюта: воны (KRW). Скачайте Naver Map (Google Maps строит маршруты хуже).'],
+      ['Китай','China','Хайнань (Санья)','beach','visa-free',165,480,6.2,'tropical_n',45,1,U('1507525428034-b723cf961d3e'),'Бухта Ялунвань','fl|pl','Бухта Ялунвань (5 мин)|Парк Тропический рай (20 мин)|Центр Наньшань (35 мин)','Валюта: юани (CNY). Привяжите карту к Alipay заранее.'],
+      ['Китай','China','Шанхай','city','visa-free',160,460,5.8,'temperate',55,0,U('1477959858617-67f85cf4f1df'),'Набережная Бунд и небоскрёбы','ct|nl','Набережная Бунд (5 мин)|Сад Юйюань (10 мин)|Французский квартал (15 мин)','Валюта: юани (CNY). Alipay и WeChat Pay нужны для оплаты и такси DiDi.'],
+      ['Малайзия','Malaysia','Куала-Лумпур','mix','visa-free',135,580,7.5,'tropical_n',42,0,U('1525625293386-3f8f99389edd'),'Башни Петронас','pl|ct','Парк KLCC (5 мин)|Пещеры Бату (25 мин)|Улица еды Jalan Alor (10 мин)','Валюта: ринггиты (MYR). Такси: Grab. Вилка тип G.'],
+      ['Шри-Ланка','Sri Lanka','Мирисса / Элла','mix','on-arrival',130,590,6.8,'tropical_n',35,1,U('1519046904884-53103b34b206'),'Океан и чайные плантации','fl|qt','Пляж Мирисса (5 мин)|Форт Галле (40 мин)|Девятиарочный мост в Элле (поезд)','Валюта: рупии (LKR). Приложение PickMe для тук-туков и такси.'],
+      ['Италия','Italy','Рим','tourist','required',240,610,7.2,'med',85,0,U('1552832230-c0197dd311b5'),'Античный центр и купола','ct','Колизей и Форум (10 мин)|Район Трастевере (15 мин)|Фонтан Треви и Пантеон (10 мин)','Валюта: евро (EUR). Поезда Trenitalia/Italo. Евровилки.'],
+      ['Италия','Italy','Доломиты','mountains','required',275,640,7.5,'alpine',85,0,U('1506905925346-21bda4d32df4'),'Альпийские пики и озёра','qt|pl','Озеро Брайес (25 мин)|Маршрут Tre Cime (30 мин)|Кортина-д’Ампеццо (10 мин)','Валюта: евро (EUR). Лучше арендовать авто для переездов между долинами.'],
+      ['Франция','France','Париж','city','required',265,620,8.0,'temperate',95,0,U('1502602898657-3e91760cbb34'),'Эйфелева башня и крыши','ct','Монмартр (15 мин)|Эйфелева башня и Сена (10 мин)|Квартал Маре (15 мин)','Валюта: евро (EUR). Удобное метро, билеты в Лувр бронируйте онлайн.'],
+      ['Испания','Spain','Барселона','mix','required',215,630,8.5,'med',80,1,U('1583422409516-2895a77efded'),'Архитектура Гауди и море','fl|ct|nl','Готический квартал (10 мин)|Саграда Фамилия (15 мин)|Пляж Барселонета (15 мин)','Валюта: евро (EUR). Билеты в Саграду Фамилию берите за 1–2 недели.'],
+      ['Греция','Greece','Санторини','beach','required',260,560,6.5,'med',75,1,U('1570077188670-e3a8d69ac5ff'),'Белые домики и кальдера','pl|qt','Деревня Ия на закате (10 мин)|Пешая тропа Фира–Ия (2 ч)|Красный пляж (20 мин)','Валюта: евро (EUR). Лучшее время для фото без толп — рассвет.'],
+      ['Швейцария','Switzerland','Альпы (Церматт)','mountains','required',335,650,7.8,'alpine',120,0,U('1531366936337-7c912a4589a7'),'Гора Маттерхорн','qt|pl','Озеро Риффельзее (25 мин)|Поезд Gornergrat (30 мин)|Центр Церматта (5 мин)','Валюта: франки (CHF), карты везде. Выгоден проездной Swiss Travel Pass.'],
+      ['Чехия','Czech Republic','Прага','tourist','required',145,530,6.8,'temperate',60,0,U('1519677100203-a0e668c92439'),'Старый город и мосты','ct','Карлов мост (5 мин)|Пражский Град (15 мин)|Староместская площадь (5 мин)','Валюта: кроны (CZK), везде принимают карты. Такси: Bolt / Uber.'],
+      ['США','USA','Нью-Йорк','city','required',310,890,13.5,'temperate',120,0,U('1496442226666-8d4d0e62e6e9'),'Небоскрёбы Манхэттена','ct|nl','Центральный парк (10 мин)|Бруклинский мост (15 мин)|Таймс-Сквер и Сохо (10 мин)','Валюта: доллары (USD). Нужен адаптер тип A/B. Метро оплачивается Apple Pay.'],
+      ['Мексика','Mexico','Канкун','beach','required',235,990,16.5,'tropical_n',65,1,U('1506929562872-bb421503ef21'),'Карибское море','ai|fl|nl|pl','Пляж Дельфинес (10 мин)|Сеноты и Тулум (1.5 ч)|Чичен-Ица (2 ч)','Валюта: песо (MXN) и USD. Нужен адаптер тип A/B.']
+    ];
+
+    function buildHotel(destId, d, rawH, idx) {
+      const [name, stars, meal, nightUsd, rating, distance, view] = rawH;
+      const photo = idx === 0 ? d.coverPhoto : HOTEL_POOL[(idx + d.idx) % HOTEL_POOL.length];
+      return {
+        id: `${destId}__h${idx}`,
+        destId, name, stars, meal,
+        mealLabel: MEAL_LABELS[meal] || meal,
+        nightUsd, rating, distance, view, photo,
+        photos: [
+          { url: photo, caption: `${name} (${stars}★)` },
+          { url: HOTEL_POOL[(idx + 2) % HOTEL_POOL.length], caption: `Вид: ${view}` },
+          { url: WALK_POOL[(idx + 1) % WALK_POOL.length], caption: `Рядом: ${distance}` },
+          { url: d.coverPhoto, caption: `${d.country} • ${d.city}` }
+        ],
+        pros: [
+          `Отличная локация: ${distance}`,
+          `Высокий рейтинг гостей (${rating} ★) и питание ${MEAL_LABELS[meal] || meal}`,
+          `Красивый вид из номеров: ${view.toLowerCase()}`
+        ],
+        cons: [
+          stars === 3 ? 'Компактные номера без большой территории' : 'В высокий сезон лучшие номера быстро разбирают',
+          meal === 'RO' ? 'Питание не включено — закладывайте бюджет на кафе' : 'На ужин в популярные рестораны лучше записываться заранее'
+        ],
+        reviews: [
+          { author: 'Алина Т.', rating: 5, text: `Останавливались в ${name} (${stars}★) — шикарный вид (${view.toLowerCase()}) и удобное расположение!` },
+          { author: 'Тимур К.', rating: rating >= 4.8 ? 5 : 4, text: `Понравилось питание (${MEAL_LABELS[meal] || meal}) и персонал. До прогулок рукой подать.` },
+          { author: 'Марина С.', rating: 4, text: `Чисто, уютно и полностью оправдывает свою цену. С удовольствием вернёмся в ${d.city}.` }
+        ]
+      };
+    }
+
+    function makeDefaultHotels(d) {
+      const base = d.baseNightUsd;
+      const c = d.city.split('/')[0].split('+')[0].trim();
+      const beach = d.hasSea;
+      const templates = [
+        [`${c} Grand Resort & Spa`, 5, beach ? 'AI' : 'HB', Math.round(base * 1.15), 4.8, beach ? '1-я линия, свой пляж' : 'Центр, 300 м до прогулок', d.view],
+        [`The ${c} Panorama Luxury`, 5, 'BB', Math.round(base * 1.6), 4.9, beach ? '1-я линия, инфинити-бассейн' : 'Лучшая смотровая точка', `Панорама: ${d.view}`],
+        [`${c} Central Comfort Hotel`, 4, 'BB', Math.round(base * 0.85), 4.7, 'Центр, 5 мин до кафе', 'Город и окрестности'],
+        [`${c} Boutique Adults 18+`, 4, 'HB', Math.round(base * 0.98), 4.8, 'Тихий стильный квартал', 'Терраса и закат'],
+        [`Cozy ${c} Inn`, 3, 'RO', Math.round(base * 0.56), 4.5, '10 мин до центра / пляжа', 'Уютный дворик']
+      ];
+      return templates.map((t, i) => buildHotel(d.id, d, t, i));
+    }
+
+    function createDest(r, idx) {
+      const [country, countryEn, city, vibe, visa, baseNightUsd, flightUsd, flightHrs, climate, dailyUsd, hasSea, coverPhoto, view, prefStr, walksStr, memo] = r;
+      const id = `d-${idx}-${countryEn.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+      const d = {
+        id, idx, country, countryEn, city, vibe,
+        vibeLabel: (VIBES.find(v => v.id === vibe) || VIBES[5]).label,
+        grad: VIBE_GRADS[vibe] || VIBE_GRADS.mix,
+        visa, visaLabel: VISA_LABELS[visa] || 'Уточнять',
+        baseNightUsd, flightUsd, flightHrs, climate, dailyUsd, hasSea: !!hasSea,
+        coverPhoto, view, prefs: prefStr ? prefStr.split('|') : [],
+        walks: walksStr.split('|'), memo
+      };
+      const custom = CUSTOM_HOTELS[`${country}|${city}`];
+      d.hotels = custom ? custom.map((h, i) => buildHotel(id, d, h, i)) : makeDefaultHotels(d);
+      d.selectedHotelId = d.hotels[0].id;
+      return d;
+    }
+
+    const DESTINATIONS = RAW_DESTS.map(createDest);
+
+    function getDest(id) { return DESTINATIONS.find(d => d.id === id); }
+    function getSelHotel(d) { return d.hotels.find(h => h.id === d.selectedHotelId) || d.hotels[0]; }
+    function findHotelPair(hid) {
+      for (const d of DESTINATIONS) {
+        const h = d.hotels.find(x => x.id === hid);
+        if (h) return { dest: d, hotel: h };
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 3. ПОГОДА И СЕЗОН ПО МЕСЯЦАМ
+    // =========================================================================
+    function getWeather(d, m) {
+      let air = 24, water = null, status = 'good', label = 'Идеальный сезон';
+      if (d.climate === 'tropical_n') {
+        air = [29,30,31,32,31,30,29,29,29,29,29,29][m]; water = 28;
+        if ([10,11,0,1,2,3].includes(m)) { status = 'good'; label = 'Идеальный сезон'; }
+        else if ([4,9].includes(m)) { status = 'mid'; label = 'Межсезонье'; }
+        else { status = 'bad'; label = 'Не сезон (дожди)'; }
+      } else if (d.climate === 'tropical_s') {
+        air = [29,29,30,30,29,28,27,27,28,29,30,29][m]; water = 27;
+        if ([4,5,6,7,8,9].includes(m)) { status = 'good'; label = 'Идеальный сезон'; }
+        else if ([3,10].includes(m)) { status = 'mid'; label = 'Межсезонье'; }
+        else { status = 'bad'; label = 'Не сезон (дожди)'; }
+      } else if (d.climate === 'desert') {
+        air = [23,24,27,31,35,39,42,42,38,33,28,25][m];
+        water = [22,22,23,25,27,29,31,31,30,28,26,23][m];
+        if ([9,10,11,0,1,2,3].includes(m)) { status = 'good'; label = 'Идеальный сезон'; }
+        else if ([4,8].includes(m)) { status = 'mid'; label = 'Межсезонье'; }
+        else { status = 'bad'; label = 'Не сезон (жара)'; }
+      } else if (d.climate === 'med') {
+        air = [13,14,16,20,25,29,32,32,28,23,18,14][m];
+        water = [16,16,16,18,21,24,26,27,25,22,19,17][m];
+        if ([4,5,6,7,8,9].includes(m)) { status = 'good'; label = 'Идеальный сезон'; }
+        else if ([3,10].includes(m)) { status = 'mid'; label = 'Межсезонье'; }
+        else { status = 'bad'; label = 'Не сезон'; }
+      } else if (d.climate === 'alpine') {
+        air = [-4,-2,4,10,16,21,24,23,18,11,3,-2][m];
+        if ([5,6,7,8,11,0,1].includes(m)) { status = 'good'; label = 'Идеальный сезон'; }
+        else { status = 'mid'; label = 'Межсезонье'; }
+      } else {
+        air = [2,4,9,15,20,24,26,25,21,15,8,4][m];
+        if ([3,4,5,6,7,8,9].includes(m)) { status = 'good'; label = 'Идеальный сезон'; }
+        else if ([2,10].includes(m)) { status = 'mid'; label = 'Межсезонье'; }
+        else { status = 'bad'; label = 'Не сезон'; }
+      }
+      const ico = status === 'good' ? '🟢' : status === 'mid' ? '🟡' : '🔴';
+      const wStr = d.hasSea && water !== null ? ` · 🌊 +${water}°C` : '';
+      return { status, label, badge: `${ico} ${label} · ${air > 0 ? '+' : ''}${air}°C${wStr}` };
+    }
+
+    // =========================================================================
+    // 4. СОСТОЯНИЕ И LOCALSTORAGE
+    // =========================================================================
+    function loadLS(k, def) { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } }
+    function saveLS(k, val) { try { localStorage.setItem(k, JSON.stringify(val)); } catch {} }
+
+    const state = {
+      section: 'explore',
+      currency: 'KZT',
+      departure: 'Алматы',
+      month: 4,
+      nights: 7,
+      guests: 2,
+      company: 'couple',
+      spending: 'comfort',
+      search: '',
+      vibe: 'all',
+      visa: 'all',
+      prefs: [],
+      favorites: loadLS('voya_favs_v4', []),
+      compareHotelIds: loadLS('voya_cmp_v4', []),
+      checklists: loadLS('voya_pack_v4', {}),
+      expenses: loadLS('voya_exp_v4', []),
+      itineraryCache: {},
+      activeDestId: null,
+      activeTab: 'hotels',
+      galleryIdx: 0,
+      hotelFilterStars: 'all',
+      hotelFilterMeal: 'all',
+      swipeIdx: 0,
+      swipeLikes: []
+    };
+
+    // =========================================================================
+    // 5. РАСЧЁТ БЮДЖЕТА И ФОРМАТИРОВАНИЕ
+    // =========================================================================
+    function getFlightHrs(d) {
+      const dep = DEP_CFG[state.departure] || DEP_CFG['Алматы'];
+      return Math.max(1.0, Number((d.flightHrs + dep.hrsDelta).toFixed(1)));
+    }
+
+    function calcPrice(d, hotel) {
+      const h = hotel || getSelHotel(d);
+      const rooms = Math.max(1, Math.ceil(state.guests / 2));
+      const dep = DEP_CFG[state.departure] || DEP_CFG['Алматы'];
+      const mult = SPEND_MULT[state.spending] || 1.0;
+      const mealDisc = (h.meal === 'AI' || h.meal === 'UAI') ? 0.55 : h.meal === 'HB' ? 0.8 : 1.0;
+
+      const hotelUsd = Math.round(h.nightUsd * state.nights * rooms);
+      const flightUsd = Math.round(d.flightUsd * dep.mod) * state.guests;
+      const dailyUsd = Math.round(d.dailyUsd * mult * mealDisc) * state.nights * state.guests;
+      const extrasUsd = Math.round(18 * state.guests + 30 * rooms);
+      const totalUsd = hotelUsd + flightUsd + dailyUsd + extrasUsd;
+      return { rooms, hotelUsd, flightUsd, dailyUsd, extrasUsd, totalUsd, perPersonUsd: Math.round(totalUsd / state.guests) };
+    }
+
+    function fmtMoney(usd) {
+      if (state.currency === 'KZT') return Math.round(usd * KZT_RATE).toLocaleString('ru-RU') + ' ₸';
+      return '$' + Math.round(usd).toLocaleString('ru-RU');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function updateBadges() {
+      document.getElementById('desk-cmp-badge').textContent = state.compareHotelIds.length;
+      document.getElementById('desk-fav-badge').textContent = state.favorites.length;
+      const rooms = Math.max(1, Math.ceil(state.guests / 2));
+      document.getElementById('trip-summary-text').textContent =
+        `Расчёт: ${rooms} ном. • ${state.guests} чел. • ${state.nights} ноч. • ${COMPANY_LABELS[state.company]} • ${SPEND_LABELS[state.spending]} (под ключ)`;
+    }
+
+    // =========================================================================
+    // 6. GEMINI API (ЭКСПОНЕНЦИАЛЬНАЯ ЗАДЕРЖКА)
+    // =========================================================================
+    async function callGemini(userPrompt, systemPrompt, expectJson = false) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+      if (expectJson) payload.generationConfig = { responseMimeType: "application/json" };
+
+      const delays = [1000, 2000, 4000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!txt) throw new Error('Empty');
+          return txt;
+        } catch (err) {
+          if (i < delays.length) await new Promise(r => setTimeout(r, delays[i]));
+          else throw err;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. НАВИГАЦИЯ И ПАНЕЛЬ ПАРАМЕТРОВ
+    // =========================================================================
+    function switchSection(sec) {
+      state.section = sec;
+      ['explore','swipe','compare','favs','split'].forEach(s => {
+        document.getElementById('sec-' + s).classList.toggle('hidden', s !== sec);
+      });
+      document.querySelectorAll('.nav-pill, .mob-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.sec === sec);
+      });
+      if (sec === 'explore') renderExplore();
+      else if (sec === 'swipe') renderSwipe();
+      else if (sec === 'compare') renderCompare();
+      else if (sec === 'favs') renderFavorites();
+      else if (sec === 'split') renderSplit();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setCurrency(c) {
+      state.currency = c;
+      document.getElementById('cur-KZT').classList.toggle('active', c === 'KZT');
+      document.getElementById('cur-USD').classList.toggle('active', c === 'USD');
+      refreshActiveView();
+    }
+
+    function stepNights(d) {
+      state.nights = Math.max(1, Math.min(60, state.nights + d));
+      document.getElementById('nights-input').value = state.nights;
+      refreshActiveView();
+    }
+
+    function stepGuests(d) {
+      state.guests = Math.max(1, state.guests + d);
+      document.getElementById('guests-input').value = state.guests;
+      refreshActiveView();
+    }
+
+    function onTripChange() {
+      state.departure = document.getElementById('dep-select').value;
+      state.month = parseInt(document.getElementById('month-select').value, 10) || 0;
+      const n = parseInt(document.getElementById('nights-input').value, 10);
+      state.nights = isNaN(n) || n < 1 ? 1 : Math.min(60, n);
+      const g = parseInt(document.getElementById('guests-input').value, 10);
+      state.guests = isNaN(g) || g < 1 ? 1 : g;
+      state.company = document.getElementById('company-select').value;
+      state.spending = document.getElementById('spend-select').value;
+      refreshActiveView();
+    }
+
+    function refreshActiveView() {
+      updateBadges();
+      if (state.section === 'explore') renderExplore();
+      else if (state.section === 'swipe') renderSwipe();
+      else if (state.section === 'compare') renderCompare();
+      else if (state.section === 'favs') renderFavorites();
+      else if (state.section === 'split') renderSplit();
+      if (state.activeDestId) updateModalHeaderAndBody();
+    }
+
+    // =========================================================================
+    // 8. ПОИСК, ФИЛЬТРЫ И КАТАЛОГ
+    // =========================================================================
+    function renderFilters() {
+      document.getElementById('vibe-chips').innerHTML = VIBES.map(v =>
+        `<button class="chip ${state.vibe === v.id ? 'active' : ''}" onclick="state.vibe='${v.id}'; renderFilters(); renderExplore()">${v.label}</button>`
+      ).join('');
+      document.getElementById('visa-chips').innerHTML = VISAS.map(v =>
+        `<button class="chip ${state.visa === v.id ? 'active' : ''}" onclick="state.visa='${v.id}'; renderFilters(); renderExplore()">${v.label}</button>`
+      ).join('');
+      document.getElementById('pref-chips').innerHTML = PREFS.map(p =>
+        `<button class="chip ${state.prefs.includes(p.id) ? 'active-accent' : ''}" onclick="togglePref('${p.id}')">${p.label}</button>`
+      ).join('');
+    }
+
+    function togglePref(id) {
+      const i = state.prefs.indexOf(id);
+      if (i >= 0) state.prefs.splice(i, 1); else state.prefs.push(id);
+      renderFilters();
+      renderExplore();
+    }
+
+    function onSearchInput() {
+      state.search = document.getElementById('search-input').value;
+      renderExplore();
+    }
+
+    function resetFilters() {
+      state.search = ''; state.vibe = 'all'; state.visa = 'all'; state.prefs = [];
+      document.getElementById('search-input').value = '';
+      renderFilters();
+      renderExplore();
+    }
+
+    function renderExplore() {
+      const q = state.search.trim().toLowerCase();
+      let list = DESTINATIONS.filter(d => {
+        if (state.vibe !== 'all' && d.vibe !== state.vibe) return false;
+        if (state.visa !== 'all' && d.visa !== state.visa) return false;
+        if (state.prefs.some(p => !d.prefs.includes(p))) return false;
+        if (q) {
+          const hNames = d.hotels.map(h => h.name).join(' ');
+          const hay = `${d.country} ${d.countryEn} ${d.city} ${hNames}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).map(d => {
+        const h = getSelHotel(d);
+        return { d, h, p: calcPrice(d, h), w: getWeather(d, state.month), hrs: getFlightHrs(d) };
+      });
+
+      const sort = document.getElementById('sort-select').value;
+      if (sort === 'price-asc') list.sort((a, b) => a.p.totalUsd - b.p.totalUsd);
+      else if (sort === 'rating') list.sort((a, b) => b.h.rating - a.h.rating);
+      else if (sort === 'flight') list.sort((a, b) => a.hrs - b.hrs);
+      else {
+        const r = { good: 3, mid: 2, bad: 1 };
+        list.sort((a, b) => (r[b.w.status] * 2 + b.h.rating) - (r[a.w.status] * 2 + a.h.rating));
+      }
+
+      document.getElementById('catalog-heading').textContent = `Направления на ${MONTHS[state.month]}`;
+      document.getElementById('results-count').textContent = list.length;
+
+      const grid = document.getElementById('cards-grid');
+      const empty = document.getElementById('empty-explore');
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(x => renderDestCardHTML(x.d, x.h, x.p, x.w, x.hrs)).join('');
+    }
+
+    function renderDestCardHTML(d, h, p, w, hrs) {
+      const isFav = state.favorites.includes(d.id);
+      const isCmp = state.compareHotelIds.includes(h.id);
+      return `
+        <article class="card">
+          <div class="card-hero" style="background:${d.grad};" onclick="openDetailModal('${d.id}','hotels')">
+            <img class="card-hero-img" src="${h.photo}" alt="${d.country}" loading="lazy" onerror="onImgErr(this)" />
+            <div class="card-hero-scrim"></div>
+            <div class="card-hero-top">
+              <span class="season-pill season-${w.status}">${w.badge}</span>
+              <button class="fav-btn" onclick="event.stopPropagation(); toggleFav('${d.id}')" title="В избранное">${isFav ? '❤️' : '🤍'}</button>
+            </div>
+            <div class="card-hero-bottom">
+              <span class="pill-accent">🏨 ${d.hotels.length} отелей</span>
+              <span class="pill-glass">${d.vibeLabel} • ${d.visaLabel}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-loc">
+              <span>${d.country} • ${d.city}</span>
+              <span style="color:var(--text);">★ ${h.rating}</span>
+            </div>
+            <div class="card-title" onclick="openDetailModal('${d.id}','hotels')">${d.country}: ${d.city}</div>
+            <div class="card-hotel-row">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${h.name}</b> <span class="stars">${'★'.repeat(h.stars)}</span></span>
+              <span class="meta-tag">${h.meal}</span>
+            </div>
+            <div class="meta-tags">
+              <span class="meta-tag">✈️ ~${hrs} ч из ${state.departure}</span>
+              <span class="meta-tag">👁️ ${h.view}</span>
+            </div>
+            <div class="price-box">
+              <div>
+                <div class="price-total">${fmtMoney(p.totalUsd)}</div>
+                <div class="price-sub">за ${state.guests} чел. (${p.rooms} ном.) под ключ</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:13.5px; font-weight:800; color:var(--accent);">${fmtMoney(p.perPersonUsd)}</div>
+                <div class="price-sub">за 1 чел.</div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-dark" onclick="openDetailModal('${d.id}','hotels')">🏨 Выбрать отель (${d.hotels.length})</button>
+              <button class="btn ${isCmp ? 'btn-primary' : 'btn-outline'}" onclick="toggleCompareHotel('${h.id}')" title="Сравнить отель">⚖️</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function toggleFav(destId) {
+      const i = state.favorites.indexOf(destId);
+      if (i >= 0) { state.favorites.splice(i, 1); showToast('Убрано из избранного'); }
+      else { state.favorites.push(destId); showToast('Добавлено в избранное ❤️'); }
+      saveLS('voya_favs_v4', state.favorites);
+      refreshActiveView();
+    }
+
+    function toggleCompareHotel(hotelId) {
+      const i = state.compareHotelIds.indexOf(hotelId);
+      if (i >= 0) { state.compareHotelIds.splice(i, 1); showToast('Отель убран из сравнения'); }
+      else {
+        if (state.compareHotelIds.length >= 4) { showToast('Максимум 4 отеля для сравнения'); return; }
+        state.compareHotelIds.push(hotelId);
+        showToast('Отель добавлен к сравнению ⚖️');
+      }
+      saveLS('voya_cmp_v4', state.compareHotelIds);
+      refreshActiveView();
+    }
+
+    // =========================================================================
+    // 9. ПОДРОБНОЕ МОДАЛЬНОЕ ОКНО (5 ВКЛАДОК)
+    // =========================================================================
+    function openDetailModal(destId, tab = 'hotels') {
+      const d = getDest(destId);
+      if (!d) return;
+      state.activeDestId = destId;
+      state.activeTab = tab;
+      state.galleryIdx = 0;
+      state.hotelFilterStars = 'all';
+      state.hotelFilterMeal = 'all';
+      document.getElementById('detail-overlay').classList.add('open');
+      updateModalHeaderAndBody();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-overlay').classList.remove('open');
+      state.activeDestId = null;
+    }
+
+    function toggleFavCurrent() { if (state.activeDestId) toggleFav(state.activeDestId); }
+    function toggleCompareCurrent() {
+      const d = getDest(state.activeDestId);
+      if (d) toggleCompareHotel(getSelHotel(d).id);
+    }
+
+    function selectHotel(destId, hotelId) {
+      const d = getDest(destId);
+      if (!d) return;
+      d.selectedHotelId = hotelId;
+      state.galleryIdx = 0;
+      updateModalHeaderAndBody();
+      if (state.section === 'explore') renderExplore();
+      showToast('Отель выбран — бюджет пересчитан 🏨');
+    }
+
+    function updateModalHeaderAndBody() {
+      const d = getDest(state.activeDestId);
+      if (!d) return;
+      const h = getSelHotel(d);
+      const p = calcPrice(d, h);
+      const w = getWeather(d, state.month);
+
+      document.getElementById('modal-loc').textContent = `${d.country} • ${d.city} • ${w.badge}`;
+      document.getElementById('modal-title').textContent = `${h.name} (${h.stars}★)`;
+      document.getElementById('modal-price').textContent = `${fmtMoney(p.totalUsd)} под ключ (${fmtMoney(p.perPersonUsd)} / чел.) • ${h.mealLabel}`;
+      document.getElementById('tab-hotels-btn').textContent = `🏨 Выбор отеля (${d.hotels.length})`;
+
+      const isFav = state.favorites.includes(d.id);
+      const isCmp = state.compareHotelIds.includes(h.id);
+      document.getElementById('modal-fav-btn').textContent = isFav ? '❤️' : '🤍';
+      const cmpBtn = document.getElementById('modal-cmp-btn');
+      cmpBtn.textContent = isCmp ? '✓ В сравнении' : '+ Сравнить отель';
+      cmpBtn.className = `btn ${isCmp ? 'btn-primary' : 'btn-outline'} btn-sm`;
+
+      renderGallery(h);
+      switchModalTab(state.activeTab);
+    }
+
+    function renderGallery(h) {
+      const ph = h.photos || [{ url: h.photo, caption: h.name }];
+      const cur = ph[state.galleryIdx] || ph[0];
+      document.getElementById('modal-gallery').innerHTML = `
+        <div class="gallery-main">
+          <img src="${cur.url}" alt="${cur.caption}" onerror="onImgErr(this)" />
+          <div class="gallery-scrim"></div>
+          <button class="gallery-arrow prev" onclick="stepGallery(-1)">‹</button>
+          <button class="gallery-arrow next" onclick="stepGallery(1)">›</button>
+          <div class="gallery-counter">${state.galleryIdx + 1} / ${ph.length}</div>
+          <div class="gallery-caption">${cur.caption}</div>
+        </div>
+        <div class="gallery-thumbs">
+          ${ph.map((x, i) => `
+            <button class="gallery-thumb ${i === state.galleryIdx ? 'active' : ''}" onclick="state.galleryIdx=${i}; renderGallery(getSelHotel(getDest(state.activeDestId)))">
+              <img src="${x.url}" alt="${x.caption}" onerror="onImgErr(this)" />
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function stepGallery(delta) {
+      const d = getDest(state.activeDestId);
+      if (!d) return;
+      const h = getSelHotel(d);
+      const len = (h.photos || []).length || 1;
+      state.galleryIdx = (state.galleryIdx + delta + len) % len;
+      renderGallery(h);
+    }
+
+    function switchModalTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      const d = getDest(state.activeDestId);
+      if (!d) return;
+      const h = getSelHotel(d);
+      const body = document.getElementById('modal-body');
+
+      // ВКЛАДКА 1: ВЫБОР ОТЕЛЯ
+      if (tab === 'hotels') {
+        const list = d.hotels.filter(x => {
+          if (state.hotelFilterStars !== 'all' && x.stars !== Number(state.hotelFilterStars)) return false;
+          if (state.hotelFilterMeal !== 'all' && x.meal !== state.hotelFilterMeal) return false;
+          return true;
+        });
+        body.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+              <span style="font-size:11.5px; font-weight:800; color:var(--muted);">Звёзды:</span>
+              ${['all','5','4','3'].map(s => `<button class="chip ${state.hotelFilterStars===s?'active':''}" onclick="state.hotelFilterStars='${s}'; switchModalTab('hotels')">${s==='all'?'Все':s+'★'}</button>`).join('')}
+              <span style="font-size:11.5px; font-weight:800; color:var(--muted); margin-left:6px;">Питание:</span>
+              ${['all','RO','BB','HB','AI','UAI'].map(m => `<button class="chip ${state.hotelFilterMeal===m?'active-accent':''}" onclick="state.hotelFilterMeal='${m}'; switchModalTab('hotels')">${m==='all'?'Все':m}</button>`).join('')}
+            </div>
+            <button id="ai-hotels-btn" class="btn btn-primary btn-sm" onclick="generateMoreHotelsAI('${d.id}')">✨ Подобрать ещё отели через ИИ</button>
+          </div>
+          ${list.length === 0 ? `<div class="empty-box">По этим фильтрам отелей нет.</div>` : list.map(opt => {
+            const op = calcPrice(d, opt);
+            const isSel = opt.id === h.id;
+            const isCmp = state.compareHotelIds.includes(opt.id);
+            return `
+              <div class="hotel-opt ${isSel ? 'selected' : ''}" onclick="selectHotel('${d.id}','${opt.id}')">
+                <img class="hotel-opt-img" src="${opt.photo}" alt="${opt.name}" onerror="onImgErr(this)" />
+                <div style="display:flex; flex-direction:column; gap:5px;">
+                  <div style="display:flex; justify-content:space-between; gap:8px;">
+                    <div>
+                      <div style="font-weight:800; font-size:15px;">${opt.name} <span class="stars">${'★'.repeat(opt.stars)}</span></div>
+                      <div style="font-size:12px; color:var(--muted);">📍 ${opt.distance} • 👁️ ${opt.view}</div>
+                    </div>
+                    <span class="meta-tag">★ ${opt.rating}</span>
+                  </div>
+                  <div class="meta-tags">
+                    <span class="meta-tag">🍽️ ${opt.mealLabel}</span>
+                    <span class="meta-tag">🌙 ${fmtMoney(opt.nightUsd)} / ночь</span>
+                  </div>
+                  <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
+                    <div>
+                      <b style="font-size:15.5px; color:var(--accent);">${fmtMoney(op.totalUsd)}</b>
+                      <span style="font-size:11.5px; color:var(--muted);"> (${fmtMoney(op.perPersonUsd)} / чел.)</span>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                      <button class="btn ${isCmp ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="event.stopPropagation(); toggleCompareHotel('${opt.id}')">${isCmp ? '✓ В сравнении' : '⚖️'}</button>
+                      <span class="btn ${isSel ? 'btn-primary' : 'btn-dark'} btn-sm">${isSel ? '✓ Выбран' : 'Выбрать'}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+        return;
+      }
+
+      // ВКЛАДКА 2: ВИД, ПРОГУЛКИ И ПАМЯТКА
+      if (tab === 'info') {
+        const p = calcPrice(d, h);
+        body.innerHTML = `
+          <div class="info-grid">
+            <div class="info-box">
+              <h4>🪟 Вид из отеля ${h.name}</h4>
+              <p style="font-size:13px; margin-bottom:6px;"><b>Основной обзор:</b> ${h.view}.</p>
+              <p style="font-size:12.5px; color:var(--muted);">Совет: при бронировании запрашивайте верхние этажи или категорию Panorama — меньше шума и лучший вид на закат.</p>
+            </div>
+            <div class="info-box">
+              <h4>💰 Расшифровка бюджета «под ключ»</h4>
+              <div style="font-size:12.5px; display:flex; flex-direction:column; gap:4px;">
+                <div style="display:flex; justify-content:space-between;"><span>✈️ Перелёт (${state.guests} чел.):</span><b>${fmtMoney(p.flightUsd)}</b></div>
+                <div style="display:flex; justify-content:space-between;"><span>🏨 Отель (${p.rooms} ном. × ${state.nights} ноч.):</span><b>${fmtMoney(p.hotelUsd)}</b></div>
+                <div style="display:flex; justify-content:space-between;"><span>🍽️ Еда/такси (${SPEND_LABELS[state.spending]}):</span><b>${fmtMoney(p.dailyUsd)}</b></div>
+                <div style="display:flex; justify-content:space-between;"><span>🛡️ Страховка и трансфер:</span><b>${fmtMoney(p.extrasUsd)}</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="info-box" style="margin-bottom:12px;">
+            <h4>🚶 Где погулять рядом</h4>
+            <ul style="padding-left:18px; font-size:13.5px; margin-top:6px;">
+              ${d.walks.map(w => `<li style="margin-bottom:4px;">${w}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="info-box">
+            <h4>📌 Памятка по стране (${d.country})</h4>
+            <p style="font-size:13.5px;">${d.memo}</p>
+            <p style="font-size:12.5px; color:var(--muted); margin-top:6px;">Визовый режим: <b>${d.visaLabel}</b> • Примерное время полёта из ${state.departure}: <b>~${getFlightHrs(d)} ч</b>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // ВКЛАДКА 3: ОТЗЫВЫ
+      if (tab === 'reviews') {
+        body.innerHTML = `
+          <div class="info-grid">
+            <div class="pro-box">
+              <h4 style="color:#15803d;">👍 Главные плюсы (ИИ-выжимка)</h4>
+              <ul>${h.pros.map(x => `<li>${x}</li>`).join('')}</ul>
+            </div>
+            <div class="con-box">
+              <h4 style="color:#be123c;">👎 На что обращают внимание</h4>
+              <ul>${h.cons.map(x => `<li>${x}</li>`).join('')}</ul>
+            </div>
+          </div>
+          <h4 style="font-size:14.5px; font-weight:800; margin-bottom:8px;">💬 Отзывы гостей о ${h.name}</h4>
+          ${h.reviews.map(r => `
+            <div class="info-box" style="margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+                <b>${r.author}</b><span class="stars">${'★'.repeat(r.rating)}</span>
+              </div>
+              <p style="font-size:13px; color:#334155;">${r.text}</p>
+            </div>
+          `).join('')}
+        `;
+        return;
+      }
+
+      // ВКЛАДКА 4: МАРШРУТ ПО ДНЯМ (ИИ)
+      if (tab === 'itinerary') {
+        const key = `${h.id}_${state.nights}_${state.month}_${state.company}`;
+        const cached = state.itineraryCache[key];
+        body.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h4 style="font-size:15px; font-weight:800;">✨ Маршрут по дням (${state.nights} ночей)</h4>
+              <div style="font-size:12px; color:var(--muted);">${d.country}, ${d.city} • ${h.name} • ${COMPANY_LABELS[state.company]} (${state.guests} чел.)</div>
+            </div>
+            <button id="gen-itin-btn" class="btn btn-primary" onclick="generateItineraryAI('${d.id}')">✨ ${cached ? 'Пересоздать маршрут' : 'Сгенерировать маршрут'}</button>
+          </div>
+          <div id="itin-out" class="${cached ? 'ai-output' : 'empty-box'}" style="margin-top:14px;">
+            ${cached || 'Нажмите «Сгенерировать маршрут», чтобы Gemini составил план поездки по дням (утро / день / вечер) с кафе и прогулками.'}
+          </div>
+        `;
+        return;
+      }
+
+      // ВКЛАДКА 5: ЧЕК-ЛИСТ
+      if (tab === 'checklist') {
+        if (!state.checklists[d.id]) {
+          state.checklists[d.id] = [
+            { text: 'Загранпаспорт и копии документов', done: false },
+            { text: 'Авиабилеты, бронь отеля и страховка', done: false },
+            { text: 'Банковские карты + немного наличных', done: false },
+            { text: 'Повербанк, зарядки и адаптер для розеток', done: false },
+            { text: 'Базовая аптечка', done: false },
+            { text: d.hasSea ? 'SPF 50+, очки и купальные вещи' : 'Удобная обувь для долгих прогулок', done: false }
+          ];
+          saveLS('voya_pack_v4', state.checklists);
+        }
+        const items = state.checklists[d.id];
+        const doneCnt = items.filter(x => x.done).length;
+        body.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <h4 style="font-size:15px; font-weight:800;">🎒 Чек-лист сборов (${doneCnt}/${items.length})</h4>
+            <button id="ai-pack-btn" class="btn btn-primary btn-sm" onclick="generateChecklistAI('${d.id}')">✨ Сгенерировать чек-лист под поездку (ИИ)</button>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <input id="new-check-inp" class="input" placeholder="Добавить свою вещь..." onkeydown="if(event.key==='Enter') addCheckItem('${d.id}')" />
+            <button class="btn btn-dark" onclick="addCheckItem('${d.id}')">Добавить</button>
+          </div>
+          ${items.map((it, i) => `
+            <div class="check-item ${it.done ? 'done' : ''}" onclick="toggleCheckItem('${d.id}', ${i})">
+              <span>${it.done ? '✅' : '⬜'} ${it.text}</span>
+              <button class="close-btn" style="width:24px; height:24px; font-size:13px;" onclick="event.stopPropagation(); removeCheckItem('${d.id}', ${i})">×</button>
+            </div>
+          `).join('')}
+        `;
+      }
+    }
+
+    function toggleCheckItem(id, i) {
+      state.checklists[id][i].done = !state.checklists[id][i].done;
+      saveLS('voya_pack_v4', state.checklists);
+      switchModalTab('checklist');
+    }
+    function addCheckItem(id) {
+      const inp = document.getElementById('new-check-inp');
+      const v = inp.value.trim();
+      if (!v) return;
+      state.checklists[id].unshift({ text: v, done: false });
+      saveLS('voya_pack_v4', state.checklists);
+      switchModalTab('checklist');
+    }
+    function removeCheckItem(id, i) {
+      state.checklists[id].splice(i, 1);
+      saveLS('voya_pack_v4', state.checklists);
+      switchModalTab('checklist');
+    }
+
+    // =========================================================================
+    // 10. СВАЙП-РЕЖИМ (TINDER ДЛЯ ОТПУСКОВ)
+    // =========================================================================
+    function renderSwipe() {
+      const el = document.getElementById('sec-swipe');
+      const deck = DESTINATIONS.slice(0, 12);
+      if (state.swipeIdx >= deck.length) {
+        const top3 = (state.swipeLikes.length ? state.swipeLikes : deck.slice(0, 3)).slice(0, 3);
+        el.innerHTML = `
+          <div class="toolbar">
+            <h2>🔥 Ваши Топ-3 совпадения</h2>
+            <button class="btn btn-dark btn-sm" onclick="state.swipeIdx=0; state.swipeLikes=[]; renderSwipe()">Начать заново</button>
+          </div>
+          <div class="grid">
+            ${top3.map(d => {
+              const h = getSelHotel(d);
+              return renderDestCardHTML(d, h, calcPrice(d, h), getWeather(d, state.month), getFlightHrs(d));
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      const d = deck[state.swipeIdx];
+      const h = getSelHotel(d);
+      const p = calcPrice(d, h);
+      const w = getWeather(d, state.month);
+
+      el.innerHTML = `
+        <div class="swipe-stage">
+          <div style="margin-bottom:12px;">
+            <h2 style="font-size:20px; font-weight:800;">🔥 Свайп-подбор (${state.swipeIdx + 1} / ${deck.length})</h2>
+            <p style="font-size:13px; color:var(--muted);">Свайпайте карточку влево/вправо или жмите кнопки — соберём Топ-3</p>
+          </div>
+          <div id="swipe-card-el" class="swipe-card">
+            <img class="swipe-img" src="${d.coverPhoto}" alt="${d.country}" onerror="onImgErr(this)" />
+            <div style="padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:12px; font-weight:800; color:var(--accent);">${d.vibeLabel} • ${d.visaLabel}</span>
+                <span class="season-pill season-${w.status}">${w.badge}</span>
+              </div>
+              <h3 style="font-size:20px; font-weight:800; margin-bottom:4px;">${d.country} — ${d.city}</h3>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">🏨 ${h.name} (${h.stars}★) • 👁️ ${h.view}</p>
+              <div style="display:flex; justify-content:space-between; align-items:baseline; padding-top:10px; border-top:1px solid var(--border);">
+                <b style="font-size:18px;">${fmtMoney(p.totalUsd)}</b>
+                <span style="font-size:12.5px; color:var(--accent); font-weight:800;">${fmtMoney(p.perPersonUsd)} / чел.</span>
+              </div>
+            </div>
+          </div>
+          <div class="swipe-controls">
+            <button class="swipe-btn" onclick="doSwipe(false)" title="Пропустить">✕</button>
+            <button class="swipe-btn like" onclick="doSwipe(true)" title="Нравится">❤️</button>
+          </div>
+        </div>
+      `;
+
+      // Drag / Touch support
+      const card = document.getElementById('swipe-card-el');
+      let startX = 0, curX = 0, dragging = false;
+      const start = (x) => { dragging = true; startX = x; card.style.transition = 'none'; };
+      const move = (x) => {
+        if (!dragging) return;
+        curX = x - startX;
+        card.style.transform = `translateX(${curX}px) rotate(${curX * 0.05}deg)`;
+      };
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        card.style.transition = 'transform 0.2s ease';
+        if (curX > 90) doSwipe(true);
+        else if (curX < -90) doSwipe(false);
+        else card.style.transform = '';
+        curX = 0;
+      };
+      card.addEventListener('mousedown', e => start(e.clientX));
+      window.addEventListener('mousemove', e => move(e.clientX));
+      window.addEventListener('mouseup', end);
+      card.addEventListener('touchstart', e => start(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchmove', e => move(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchend', end);
+    }
+
+    function doSwipe(liked) {
+      const deck = DESTINATIONS.slice(0, 12);
+      if (liked && deck[state.swipeIdx]) state.swipeLikes.push(deck[state.swipeIdx]);
+      state.swipeIdx++;
+      renderSwipe();
+    }
+
+    // =========================================================================
+    // 11. СРАВНЕНИЕ (ДО 4 ОТЕЛЕЙ) + ИЗБРАННОЕ + СПЛИТ ТРАТ
+    // =========================================================================
+    function renderCompare() {
+      const el = document.getElementById('sec-compare');
+      const pairs = state.compareHotelIds.map(findHotelPair).filter(Boolean);
+      if (!pairs.length) {
+        el.innerHTML = `<div class="toolbar"><h2>⚖️ Сравнение отелей</h2></div><div class="empty-box">Добавьте до 4 отелей кнопкой <b>⚖️</b> на карточках или внутри окна выбора отеля.</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <div class="toolbar">
+          <h2>⚖️ Сравнение отелей (${pairs.length}/4)</h2>
+          <div style="display:flex; gap:8px;">
+            <button id="cmp-ai-btn" class="btn btn-primary" onclick="generateCompareVerdict()">✨ ИИ-вердикт: что выбрать?</button>
+            <button class="btn btn-outline btn-sm" onclick="state.compareHotelIds=[]; saveLS('voya_cmp_v4',[]); refreshActiveView()">Очистить</button>
+          </div>
+        </div>
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <tr>
+              <th>Отель</th>
+              ${pairs.map(({ dest, hotel }) => `
+                <td>
+                  <img class="compare-thumb" src="${hotel.photo}" alt="${hotel.name}" onerror="onImgErr(this)" />
+                  <div style="font-weight:800;">${hotel.name}</div>
+                  <div style="font-size:11.5px; color:var(--accent); font-weight:700;">${dest.country} • ${dest.city}</div>
+                  <button class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="toggleCompareHotel('${hotel.id}')">Убрать</button>
+                </td>
+              `).join('')}
+            </tr>
+            <tr><th>Общий бюджет</th>${pairs.map(({ dest, hotel }) => `<td><b style="color:var(--accent); font-size:15px;">${fmtMoney(calcPrice(dest, hotel).totalUsd)}</b></td>`).join('')}</tr>
+            <tr><th>Цена за 1 чел.</th>${pairs.map(({ dest, hotel }) => `<td><b>${fmtMoney(calcPrice(dest, hotel).perPersonUsd)}</b></td>`).join('')}</tr>
+            <tr><th>Звёзды и рейтинг</th>${pairs.map(({ hotel }) => `<td><span class="stars">${'★'.repeat(hotel.stars)}</span> • <b>★ ${hotel.rating}</b></td>`).join('')}</tr>
+            <tr><th>Питание</th>${pairs.map(({ hotel }) => `<td>${hotel.mealLabel}</td>`).join('')}</tr>
+            <tr><th>Виза и перелёт</th>${pairs.map(({ dest }) => `<td>🛂 ${dest.visaLabel}<br>✈️ ~${getFlightHrs(dest)} ч</td>`).join('')}</tr>
+            <tr><th>Сезон (${MONTHS[state.month]})</th>${pairs.map(({ dest }) => `<td>${getWeather(dest, state.month).badge}</td>`).join('')}</tr>
+          </table>
+        </div>
+        <div id="cmp-verdict-out"></div>
+      `;
+    }
+
+    function renderFavorites() {
+      const el = document.getElementById('sec-favs');
+      const items = DESTINATIONS.filter(d => state.favorites.includes(d.id));
+      if (!items.length) {
+        el.innerHTML = `<div class="toolbar"><h2>❤️ Избранное</h2></div><div class="empty-box">Пока пусто. Нажмите 🤍 на любом понравившемся направлении.</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <div class="toolbar"><h2>❤️ Избранное (${items.length})</h2></div>
+        <div class="grid">
+          ${items.map(d => {
+            const h = getSelHotel(d);
+            return renderDestCardHTML(d, h, calcPrice(d, h), getWeather(d, state.month), getFlightHrs(d));
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderSplit() {
+      const el = document.getElementById('sec-split');
+      const curSym = state.currency === 'KZT' ? '₸' : '$';
+      const total = state.expenses.reduce((s, e) => s + e.amount, 0);
+
+      // Подсчёт балансов между участниками
+      const names = [...new Set(state.expenses.map(e => e.who))];
+      const paidMap = {};
+      names.forEach(n => paidMap[n] = 0);
+      state.expenses.forEach(e => paidMap[e.who] += e.amount);
+      const count = Math.max(names.length, 1);
+      const share = total / count;
+
+      const debtors = [], creditors = [];
+      names.forEach(n => {
+        const diff = paidMap[n] - share;
+        if (diff < -1) debtors.push({ name: n, amt: -diff });
+        else if (diff > 1) creditors.push({ name: n, amt: diff });
+      });
+
+      const settlements = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amt, creditors[j].amt);
+        settlements.push(`${debtors[i].name} → ${creditors[j].name}: ${Math.round(pay).toLocaleString('ru-RU')} ${curSym}`);
+        debtors[i].amt -= pay;
+        creditors[j].amt -= pay;
+        if (debtors[i].amt < 1) i++;
+        if (creditors[j].amt < 1) j++;
+      }
+
+      el.innerHTML = `
+        <div class="toolbar">
+          <h2>💸 Сплит трат компании</h2>
+          ${state.expenses.length ? `<button class="btn btn-outline btn-sm" onclick="state.expenses=[]; saveLS('voya_exp_v4',[]); renderSplit()">Очистить всё</button>` : ''}
+        </div>
+        <div class="panel">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:10px; align-items:end;">
+            <div><label class="field-label">Кто платил</label><input id="sp-who" class="input" placeholder="Например: Альтаир" /></div>
+            <div><label class="field-label">За что</label><input id="sp-what" class="input" placeholder="Ужин, такси, билеты..." /></div>
+            <div><label class="field-label">Сумма (${curSym})</label><input id="sp-amt" class="input" type="number" min="1" placeholder="25000" /></div>
+            <button class="btn btn-primary" style="height:40px;" onclick="addExpense()">+ Добавить трату</button>
+          </div>
+        </div>
+        <div class="split-grid">
+          <div class="panel">
+            <h4 style="margin-bottom:10px;">🧾 Список трат (Всего: ${Math.round(total).toLocaleString('ru-RU')} ${curSym})</h4>
+            ${!state.expenses.length ? `<p style="color:var(--muted); font-size:13px;">Добавьте общие траты — приложение само посчитает, кто кому должен.</p>` : state.expenses.map((e, idx) => `
+              <div class="check-item" style="cursor:default;">
+                <span><b>${e.who}</b> — ${e.what}</span>
+                <span style="display:flex; align-items:center; gap:8px;">
+                  <b>${Math.round(e.amount).toLocaleString('ru-RU')} ${curSym}</b>
+                  <button class="close-btn" style="width:24px; height:24px; font-size:13px;" onclick="state.expenses.splice(${idx},1); saveLS('voya_exp_v4',state.expenses); renderSplit()">×</button>
+                </span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="panel">
+            <h4 style="margin-bottom:10px;">🤝 Кто кому должен (по ${Math.round(share).toLocaleString('ru-RU')} ${curSym} с чел.)</h4>
+            ${settlements.length ? settlements.map(s => `<div class="info-box" style="margin-bottom:8px; font-weight:700;">💸 ${s}</div>`).join('') : `<p style="color:var(--muted); font-size:13px;">Все в расчёте или добавьте траты минимум от 2 участников.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function addExpense() {
+      const who = document.getElementById('sp-who').value.trim();
+      const what = document.getElementById('sp-what').value.trim() || 'Общая трата';
+      const amount = parseFloat(document.getElementById('sp-amt').value) || 0;
+      if (!who || amount <= 0) { showToast('Укажите имя и сумму больше 0'); return; }
+      state.expenses.unshift({ who, what, amount });
+      saveLS('voya_exp_v4', state.expenses);
+      renderSplit();
+    }
+
+    // =========================================================================
+    // 12. ИИ-ФУНКЦИИ (GEMINI API)
+    // =========================================================================
+    async function searchWithAI() {
+      const q = state.search.trim();
+      if (q.length < 2) { showToast('Введите город или страну в поиск'); return; }
+      const btn = document.getElementById('ai-search-btn');
+      btn.disabled = true; btn.textContent = '⏳ Ищем...';
+      try {
+        const prompt = `Создай туристическое направление для запроса "${q}". Верни JSON-объект с полями: country (на русском), countryEn (на английском), city (на русском), vibe ("beach"|"tourist"|"city"|"mountains"|"mix"), visa ("visa-free"|"on-arrival"|"required"), baseNightUsd (число 80-350), flightUsd (число 180-1100 из Алматы), flightHrs (число 2-16), dailyUsd (число 35-100), hasSea (boolean), view (строка), walks (массив из 3 строк с расстоянием), memo (строка), hotels (массив из 4 объектов: name, stars 3-5, meal "RO"|"BB"|"HB"|"AI", nightUsd, rating 4.4-5.0, distance, view).`;
+        const raw = await callGemini(prompt, 'Ты база данных путешествий. Верни строго валидный JSON-объект.', true);
+        const o = JSON.parse(raw);
+        const row = [
+          o.country || q, o.countryEn || q, o.city || q, o.vibe || 'mix', o.visa || 'required',
+          Number(o.baseNightUsd) || 150, Number(o.flightUsd) || 600, Number(o.flightHrs) || 7,
+          'med', Number(o.dailyUsd) || 55, o.hasSea ? 1 : 0, HOTEL_POOL[0],
+          o.view || 'Панорама города и природы', 'ct|pl',
+          Array.isArray(o.walks) ? o.walks.join('|') : 'Центр (5 мин)|Набережная (10 мин)|Смотровая (15 мин)',
+          o.memo || 'Уточняйте местную валюту и правила въезда перед вылетом.'
+        ];
+        const created = createDest(row, DESTINATIONS.length);
+        if (Array.isArray(o.hotels) && o.hotels.length) {
+          created.hotels = o.hotels.map((h, i) => buildHotel(created.id, created, [
+            h.name || 'Boutique Hotel', Math.min(5, Math.max(3, Number(h.stars) || 4)),
+            ['RO','BB','HB','AI','UAI'].includes(h.meal) ? h.meal : 'BB',
+            Number(h.nightUsd) || created.baseNightUsd, Number(h.rating) || 4.7,
+            h.distance || 'Удобное расположение', h.view || created.view
+          ], i));
+          created.selectedHotelId = created.hotels[0].id;
+        }
+        DESTINATIONS.unshift(created);
+        state.search = '';
+        document.getElementById('search-input').value = '';
+        renderExplore();
+        openDetailModal(created.id, 'hotels');
+        showToast(`Направление «${created.country}: ${created.city}» добавлено ✨`);
+      } catch (e) {
+        showToast('Не удалось создать направление через ИИ');
+      } finally {
+        btn.disabled = false; btn.textContent = '✨ Найти через ИИ';
+      }
+    }
+
+    async function generateMoreHotelsAI(destId) {
+      const d = getDest(destId);
+      const btn = document.getElementById('ai-hotels-btn');
+      if (!d || !btn) return;
+      btn.disabled = true; btn.textContent = '⏳ Подбираем...';
+      try {
+        const prompt = `Назови 2 реальных отеля в ${d.country} (${d.city}), которых нет в списке: ${d.hotels.map(x => x.name).join(', ')}. Верни JSON-массив из 2 объектов: name, stars (3-5), meal ("RO"|"BB"|"HB"|"AI"|"UAI"), nightUsd (число), rating (4.4-5.0), distance, view.`;
+        const raw = await callGemini(prompt, 'Верни строго валидный JSON-массив.', true);
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          arr.forEach(item => {
+            d.hotels.push(buildHotel(d.id, d, [
+              item.name || 'Boutique Hotel', Math.min(5, Math.max(3, Number(item.stars) || 4)),
+              ['RO','BB','HB','AI','UAI'].includes(item.meal) ? item.meal : 'BB',
+              Number(item.nightUsd) || d.baseNightUsd, Number(item.rating) || 4.7,
+              item.distance || 'Удобное расположение', item.view || d.view
+            ], d.hotels.length));
+          });
+          showToast('ИИ добавил 2 новых отеля ✨');
+          updateModalHeaderAndBody();
+        }
+      } catch (e) {
+        showToast('Не удалось подобрать отели через ИИ');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ Подобрать ещё отели через ИИ'; }
+      }
+    }
+
+    async function generateItineraryAI(destId) {
+      const d = getDest(destId);
+      const h = getSelHotel(d);
+      const btn = document.getElementById('gen-itin-btn');
+      const out = document.getElementById('itin-out');
+      if (!d || !btn) return;
+      btn.disabled = true; btn.textContent = '⏳ Составляем...';
+      out.className = 'ai-output';
+      out.textContent = 'Gemini составляет ваш персональный маршрут по дням...';
+      try {
+        const prompt = `Составь маршрут по дням на ${state.nights} дней в ${d.country} (${d.city}), отель ${h.name} (${h.stars}★), месяц ${MONTHS[state.month]}, компания: ${COMPANY_LABELS[state.company]} (${state.guests} чел.), уровень трат: ${SPEND_LABELS[state.spending]}. Формат: День 1 (Утро / День / Вечер), конкретные места и советы.`;
+        const txt = await callGemini(prompt, 'Ты опытный тревел-дизайнер. Пиши структурированно и лаконично на русском.');
+        state.itineraryCache[`${h.id}_${state.nights}_${state.month}_${state.company}`] = txt;
+        out.textContent = txt;
+      } catch (e) {
+        out.textContent = 'Не удалось сгенерировать маршрут. Попробуйте ещё раз.';
+      } finally {
+        btn.disabled = false; btn.textContent = '✨ Пересоздать маршрут';
+      }
+    }
+
+    async function generateChecklistAI(destId) {
+      const d = getDest(destId);
+      const btn = document.getElementById('ai-pack-btn');
+      if (!d || !btn) return;
+      btn.disabled = true; btn.textContent = '⏳ Генерируем...';
+      try {
+        const prompt = `Назови 5 важных вещей для поездки в ${d.country} (${d.city}) в месяце ${MONTHS[state.month]} (формат: ${d.vibeLabel}, компания: ${COMPANY_LABELS[state.company]}). Верни JSON-массив из 5 коротких строк на русском.`;
+        const raw = await callGemini(prompt, 'Верни строго JSON-массив строк.', true);
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          arr.forEach(t => {
+            if (typeof t === 'string' && !state.checklists[d.id].some(x => x.text === t)) {
+              state.checklists[d.id].push({ text: t, done: false });
+            }
+          });
+          saveLS('voya_pack_v4', state.checklists);
+          switchModalTab('checklist');
+          showToast('Чек-лист дополнен советами ИИ 🎒');
+        }
+      } catch (e) {
+        showToast('Не удалось дополнить чек-лист через ИИ');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ Сгенерировать чек-лист под поездку (ИИ)'; }
+      }
+    }
+
+    async function generateCompareVerdict() {
+      const pairs = state.compareHotelIds.map(findHotelPair).filter(Boolean);
+      const btn = document.getElementById('cmp-ai-btn');
+      const out = document.getElementById('cmp-verdict-out');
+      if (pairs.length < 2) { showToast('Добавьте минимум 2 отеля для вердикта'); return; }
+      btn.disabled = true; btn.textContent = '⏳ Анализируем...';
+      out.innerHTML = `<div class="ai-output">ИИ сравнивает цены, сезон и отели...</div>`;
+      try {
+        const summary = pairs.map(({ dest, hotel }) => {
+          const p = calcPrice(dest, hotel);
+          return `${hotel.name} (${hotel.stars}★, ${dest.country}/${dest.city}, ${hotel.mealLabel}, ${fmtMoney(p.totalUsd)} под ключ, ${getWeather(dest, state.month).badge})`;
+        }).join('; ');
+        const txt = await callGemini(`Сравни варианты на ${state.guests} чел., ${state.nights} ноч., ${MONTHS[state.month]}, компания ${COMPANY_LABELS[state.company]}: ${summary}. Назови победителя и коротко объясни почему.`, 'Ты эксперт по путешествиям. Отвечай кратко и по делу.');
+        out.innerHTML = `<div class="ai-output">${txt}</div>`;
+      } catch (e) {
+        out.innerHTML = `<div class="ai-output">Не удалось получить вердикт ИИ.</div>`;
+      } finally {
+        btn.disabled = false; btn.textContent = '✨ ИИ-вердикт: что выбрать?';
+      }
+    }
+
+    // ИИ-ЧАТ
+    function openChat() { document.getElementById('chat-overlay').classList.add('open'); }
+    function closeChat() { document.getElementById('chat-overlay').classList.remove('open'); }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      const box = document.getElementById('chat-messages');
+      box.innerHTML += `<div class="msg user">${text.replace(/</g, '&lt;')}</div>`;
+      const lid = 'm-' + Date.now();
+      box.innerHTML += `<div id="${lid}" class="msg bot">⏳ Думаю...</div>`;
+      box.scrollTop = box.scrollHeight;
+      try {
+        const ctx = `Параметры пользователя: вылет из ${state.departure}, месяц ${MONTHS[state.month]}, ${state.nights} ночей, ${state.guests} чел., компания ${COMPANY_LABELS[state.company]}, уровень трат ${SPEND_LABELS[state.spending]}, валюта ${state.currency}.`;
+        const reply = await callGemini(`${ctx}\nВопрос: ${text}`, 'Ты дружелюбный ИИ-ассистент путешествий VoyaAI. Давай конкретные советы по странам, отелям и бюджету на русском.');
+        document.getElementById(lid).textContent = reply;
+      } catch (err) {
+        document.getElementById(lid).textContent = 'Не удалось получить ответ от ИИ. Попробуйте ещё раз.';
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // =========================================================================
+    // 13. ИНИЦИАЛИЗАЦИЯ
+    // =========================================================================
+    window.onload = function () {
+      renderFilters();
+      updateBadges();
+      renderExplore();
+    };
+  </script>
+</body>
+</html>
