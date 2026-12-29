@@ -24,7 +24,7 @@ async def ask_ai(req: AIRequest):
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY не задан на сервере")
     try:
         client = genai.Client(api_key=GEMINI_KEY)
-        resp = client.models.generate_content(model="gemini-2.5-flash", contents=req.prompt)
+        resp = client.models.generate_content(model="gemini-3.5-flash-lite", contents=req.prompt)
         return {"text": resp.text}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
