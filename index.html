@@ -1475,30 +1475,29 @@
     // 6. GEMINI API (ЭКСПОНЕНЦИАЛЬНАЯ ЗАДЕРЖКА)
     // =========================================================================
     async function callGemini(userPrompt, systemPrompt, expectJson = false) {
-      const apiKey = "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const payload = {
-        contents: [{ parts: [{ text: userPrompt }] }],
-        systemInstruction: { parts: [{ text: systemPrompt }] }
-      };
-      if (expectJson) payload.generationConfig = { responseMimeType: "application/json" };
-
+      const apiUrl = "https://voya-ai-649d.onrender.com/api/ai";
+      let fullPrompt = (systemPrompt ? systemPrompt + "\n\n" : "") + userPrompt;
+      if (expectJson) {
+        fullPrompt += "\n\nВерни ТОЛЬКО валидный JSON без markdown-обёрток (без ```json и ```).";
+      }
       const delays = [1000, 2000, 4000];
       for (let i = 0; i <= delays.length; i++) {
         try {
           const res = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: fullPrompt })
           });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!txt) throw new Error('Empty');
-          return txt;
+          let text = (data.text || "").trim();
+          if (expectJson) {
+            text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+          }
+          return text;
         } catch (err) {
-          if (i < delays.length) await new Promise(r => setTimeout(r, delays[i]));
-          else throw err;
+          if (i === delays.length) throw err;
+          await new Promise(r => setTimeout(r, delays[i]));
         }
       }
     }
